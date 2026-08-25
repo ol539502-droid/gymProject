@@ -1,0 +1,731 @@
+@import "tailwindcss";
+
+/* ============================================================
+   PULSE — design tokens
+   Palette: Electric Lime on Charcoal (locked)
+   ============================================================ */
+
+:root {
+  --bg: #0e0e10;
+  --bg-elev: #141417;
+  --surface: #1a1a1e;
+  --surface-2: #212127;
+  --surface-3: #292930;
+  --line: #2a2a31;
+  --line-strong: #3a3a44;
+
+  --text: #f5f5f4;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+
+  /* Lime does two jobs and they need different intensities. Mixing them is
+     what made Settings look like it had two different greens in it.
+
+       ink      --primary      text, icons, borders, hairline indicators
+       surface  --primary-dim  ANY solid lime block a label or control sits on
+
+     #c6ff3d sits at ~84% of white's luminance — as a filled block on this
+     near-black ground it glares and washes out its own label. --primary-dim
+     drops that by about a third at the same hue and still clears 13:1 against
+     --primary-ink. Hover on an interactive fill lifts to --primary, so the
+     control brightens under the cursor instead of resting there.
+
+     The exception is anything 1–3px (tab underlines, the nav rail marker):
+     at that size the deeper tone reads muddy rather than calmer, so those
+     behave as ink. If a fill still feels hot, --primary-dim is the one dial;
+     --primary-deep is the next step down. */
+  --primary: #c6ff3d;
+  --primary-dim: #a8de28;
+  --primary-deep: #6f9410;
+  --primary-ink: #0e0e10;
+  --primary-soft: rgb(198 255 61 / 0.12);
+  --primary-edge: rgb(198 255 61 / 0.32);
+
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  /* Categorical chart series — do not "brighten" these.
+     This exact set and ORDER passed the six-check palette validator against
+     both the dark (#1a1a1e) and light (#ffffff) chart surfaces: OKLCH
+     lightness band, chroma floor, colour-vision-deficiency separation,
+     normal-vision separation, and 3:1 contrast. Reordering them breaks the
+     adjacent-pair CVD check. Single-series charts deliberately use
+     --primary instead; these are only for charts with two or more series,
+     which always ship a legend and direct labels. */
+  --s1: #6f9410;
+  --s2: #8b5cf6;
+  --s3: #0d9488;
+  --s4: #d97706;
+  --s5: #0284c7;
+  --s6: #e11d48;
+
+  --grid: rgb(255 255 255 / 0.06);
+  --shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.8);
+  --shadow-lift: 0 18px 44px -14px rgb(0 0 0 / 0.7);
+  --radius: 18px;
+
+  /* ==========================================================
+     MOTION SYSTEM
+     One scale of durations and easings for the whole app. Every
+     animation picks from these — nothing hardcodes its own ms
+     value, which is what keeps the app feeling like one product
+     rather than a pile of separate effects.
+
+     The geometry tokens (--enter-y, --enter-scale, --lift) exist
+     so `prefers-reduced-motion` can flatten *movement* to zero
+     while leaving opacity fades intact. Motion is what triggers
+     vestibular discomfort; a fade does not.
+     ========================================================== */
+
+  --dur-instant: 100ms; /* press / tap feedback */
+  --dur-fast: 160ms; /* hover, colour, small state */
+  --dur-base: 240ms; /* the default transition */
+  --dur-slow: 380ms; /* entrances */
+  --dur-slower: 560ms; /* progress fills, large moves */
+  --dur-chart: 900ms; /* chart draw-in */
+
+  /* Decelerating — everything entering the screen. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Accelerating — everything leaving. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Slight overshoot — reserved for success and completion only. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Crisp, no overshoot — buttons and controls. */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+
+  --stagger-step: 55ms;
+  --enter-y: 14px;
+  --enter-y-lg: 26px;
+  --enter-scale: 0.97;
+  --lift: -3px;
+  --lift-lg: -5px;
+  --press: 0.97;
+  --zoom: 1.06;
+}
+
+[data-theme="light"] {
+  --bg: #fafaf9;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f5f4;
+  --surface-3: #e7e5e4;
+  --line: #e7e5e4;
+  --line-strong: #d6d3d1;
+
+  --text: #1c1917;
+  --muted: #57534e;
+  --faint: #78716c;
+
+  --primary: #5d8a05;
+  --primary-dim: #4a6f04;
+  --primary-deep: #3b5803;
+  --primary-ink: #ffffff;
+  --primary-soft: rgb(93 138 5 / 0.1);
+  --primary-edge: rgb(93 138 5 / 0.28);
+
+  --success: #16a34a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+
+  /* Same validated ramp — it passes against the light surface too, so the
+     series keep their identity when the user switches theme. */
+  --s1: #6f9410;
+  --s2: #8b5cf6;
+  --s3: #0d9488;
+  --s4: #d97706;
+  --s5: #0284c7;
+  --s6: #e11d48;
+
+  --grid: rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 20px 48px -24px rgb(0 0 0 / 0.28);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-dim: var(--primary-dim);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 18px;
+
+  --animate-fade-up: fade-up var(--dur-slow) var(--ease-out) both;
+  --animate-fade-in: fade-in var(--dur-base) ease both;
+  --animate-pop: pop var(--dur-slow) var(--ease-spring) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-glow: glow 2.6s ease-in-out infinite;
+  --animate-rise: rise var(--dur-slower) var(--ease-out) both;
+  --animate-spin-slow: spin 9s linear infinite;
+  --animate-ticker: ticker var(--dur-slow) var(--ease-out) both;
+
+  --animate-check: check-draw 420ms var(--ease-out) forwards;
+  --animate-burst: burst 620ms var(--ease-out) forwards;
+  --animate-shake: shake 400ms var(--ease-inout);
+  --animate-sheen: sheen 700ms var(--ease-out);
+  --animate-dot: dot-pulse 1.2s ease-in-out infinite;
+  --animate-flame: flame 2.4s ease-in-out infinite;
+  --animate-draw: draw var(--dur-chart) var(--ease-out) forwards;
+  --animate-step-in: step-in var(--dur-base) var(--ease-out) both;
+  --animate-step-back: step-back var(--dur-base) var(--ease-out) both;
+
+  --animate-modal-in: modal-in var(--dur-slow) var(--ease-out) both;
+  --animate-modal-out: modal-out var(--dur-fast) var(--ease-in) both;
+  --animate-backdrop-in: backdrop-in var(--dur-base) var(--ease-out) both;
+  --animate-backdrop-out: backdrop-out var(--dur-fast) var(--ease-in) both;
+  --animate-toast-in: toast-in var(--dur-slow) var(--ease-spring) both;
+  --animate-toast-out: toast-out var(--dur-fast) var(--ease-in) both;
+
+  --animate-bar: bar-grow var(--dur-slower) var(--ease-out) both;
+  --animate-ring: ring-sweep var(--dur-chart) var(--ease-out) both;
+}
+
+/* Entrances read their distance from --enter-y so reduced motion can flatten
+   them to a pure fade without redefining a single keyframe. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translate3d(0, var(--enter-y), 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(var(--enter-scale)); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmer {
+  from { background-position: -180% 0; }
+  to   { background-position: 180% 0; }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, var(--enter-y-lg), 0) scale(var(--enter-scale)); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ticker {
+  from { opacity: 0; transform: translate3d(0, 0.5em, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Checkmark that draws itself — used on set completion. */
+@keyframes check-draw {
+  from { stroke-dashoffset: 28; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Single expanding ring. Success confirmation, never decoration. */
+@keyframes burst {
+  0%   { opacity: 0.55; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+/* Invalid input. Deliberately small — 4px, not a wobble. */
+@keyframes shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20%      { transform: translate3d(-4px, 0, 0); }
+  40%      { transform: translate3d(4px, 0, 0); }
+  60%      { transform: translate3d(-3px, 0, 0); }
+  80%      { transform: translate3d(2px, 0, 0); }
+}
+
+/* Light sweep across a button once, on success. */
+@keyframes sheen {
+  from { transform: translate3d(-120%, 0, 0); }
+  to   { transform: translate3d(220%, 0, 0); }
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 0.25; transform: translate3d(0, 0, 0); }
+  50%      { opacity: 1; transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes flame {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35%      { transform: scale(1.08) rotate(-3deg); }
+  70%      { transform: scale(0.97) rotate(2deg); }
+}
+
+/* Chart line drawing itself in. */
+@keyframes draw {
+  from { stroke-dashoffset: var(--draw-length, 1000); }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Bars growing up from the baseline. */
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+/* Ring sweeping round to its value. */
+@keyframes ring-sweep {
+  from { stroke-dashoffset: var(--ring-circumference, 0); }
+  to   { stroke-dashoffset: var(--ring-offset, 0); }
+}
+
+/* Onboarding / wizard step transitions. */
+@keyframes step-in {
+  from { opacity: 0; transform: translate3d(var(--step-x, 18px), 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes step-back {
+  from { opacity: 0; transform: translate3d(calc(var(--step-x, 18px) * -1), 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Modals, sheets, toasts — paired enter/exit so nothing pops out abruptly. */
+@keyframes modal-in {
+  from { opacity: 0; transform: translate3d(0, var(--enter-y-lg), 0) scale(var(--enter-scale)); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes modal-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, calc(var(--enter-y) * 0.6), 0) scale(var(--enter-scale)); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes backdrop-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate3d(0, var(--enter-y-lg), 0) scale(var(--enter-scale)); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, calc(var(--enter-y) * 0.5), 0) scale(0.96); }
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient field behind the whole app — keeps large dark areas from reading flat */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60rem 40rem at 12% -8%, rgb(198 255 61 / 0.07), transparent 62%),
+    radial-gradient(48rem 34rem at 92% 6%, rgb(45 212 191 / 0.05), transparent 58%);
+}
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(60rem 40rem at 12% -8%, rgb(93 138 5 / 0.07), transparent 62%),
+    radial-gradient(48rem 34rem at 92% 6%, rgb(13 148 136 / 0.05), transparent 58%);
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 99px;
+  border: 3px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--faint);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ============================================================
+   Primitives
+   ============================================================ */
+
+@utility display {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+@utility numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Panel: the base surface. A vertical gradient plus a top highlight reads as
+   depth, so sections do not collapse into identical flat rectangles. */
+@utility panel {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+@utility panel-hi {
+  position: relative;
+}
+.panel-hi::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  pointer-events: none;
+}
+
+@utility grain {
+  position: relative;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.35'/></svg>");
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 8%, var(--surface-3) 22%, var(--surface-2) 36%);
+  background-size: 220% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 8px;
+}
+
+@utility hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================
+   MOTION UTILITIES
+
+   The reusable vocabulary. Components compose these rather than
+   writing bespoke transitions, which is what keeps hover, press,
+   entrance and exit behaviour identical across the app.
+   ============================================================ */
+
+/* --- Entrances ------------------------------------------------ */
+
+@utility enter {
+  animation: fade-up var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+
+@utility enter-fade {
+  animation: fade-in var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+
+@utility enter-pop {
+  animation: pop var(--dur-slow) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+
+/**
+ * Stagger a list without touching its markup: each direct child
+ * inherits an index, so cards cascade in rather than snapping in
+ * together. Capped at 12 — beyond that the last item waits too
+ * long and the page reads as slow, which defeats the point.
+ */
+@utility stagger {
+  & > * {
+    animation: fade-up var(--dur-slow) var(--ease-out) both;
+  }
+  & > *:nth-child(1)  { animation-delay: calc(0  * var(--stagger-step)); }
+  & > *:nth-child(2)  { animation-delay: calc(1  * var(--stagger-step)); }
+  & > *:nth-child(3)  { animation-delay: calc(2  * var(--stagger-step)); }
+  & > *:nth-child(4)  { animation-delay: calc(3  * var(--stagger-step)); }
+  & > *:nth-child(5)  { animation-delay: calc(4  * var(--stagger-step)); }
+  & > *:nth-child(6)  { animation-delay: calc(5  * var(--stagger-step)); }
+  & > *:nth-child(7)  { animation-delay: calc(6  * var(--stagger-step)); }
+  & > *:nth-child(8)  { animation-delay: calc(7  * var(--stagger-step)); }
+  & > *:nth-child(9)  { animation-delay: calc(8  * var(--stagger-step)); }
+  & > *:nth-child(10) { animation-delay: calc(9  * var(--stagger-step)); }
+  & > *:nth-child(11) { animation-delay: calc(10 * var(--stagger-step)); }
+  & > *:nth-child(n + 12) { animation-delay: calc(11 * var(--stagger-step)); }
+}
+
+/* --- Interaction ---------------------------------------------- */
+
+/**
+ * Hover lift. Only transform and box-shadow, so it composites on
+ * the GPU and never triggers layout.
+ */
+@utility lift {
+  transition:
+    transform var(--dur-fast) var(--ease-snap),
+    box-shadow var(--dur-fast) var(--ease-snap),
+    border-color var(--dur-fast) var(--ease-snap);
+  will-change: transform;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translate3d(0, var(--lift), 0);
+    box-shadow: var(--shadow-lift);
+  }
+}
+.lift:active {
+  transform: translate3d(0, 0, 0) scale(var(--press));
+  transition-duration: var(--dur-instant);
+}
+
+@utility lift-lg {
+  transition:
+    transform var(--dur-base) var(--ease-snap),
+    box-shadow var(--dur-base) var(--ease-snap),
+    border-color var(--dur-base) var(--ease-snap);
+}
+@media (hover: hover) {
+  .lift-lg:hover {
+    transform: translate3d(0, var(--lift-lg), 0);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/** Press feedback. Works on touch, where :hover never fires. */
+@utility press {
+  transition: transform var(--dur-instant) var(--ease-snap);
+}
+.press:active {
+  transform: scale(var(--press));
+}
+
+/**
+ * The shared button feel: a 1px hover lift, a real press-down on click.
+ * Kept smaller than card lift — buttons are small, so the same distance
+ * would read as the control jumping away from the cursor.
+ */
+@utility btn-motion {
+  transition:
+    transform var(--dur-fast) var(--ease-snap),
+    box-shadow var(--dur-fast) var(--ease-snap),
+    background-color var(--dur-fast) var(--ease-snap),
+    border-color var(--dur-fast) var(--ease-snap),
+    color var(--dur-fast) var(--ease-snap),
+    filter var(--dur-fast) var(--ease-snap),
+    opacity var(--dur-fast) var(--ease-snap);
+}
+@media (hover: hover) {
+  .btn-motion:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+.btn-motion:not(:disabled):active {
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  transition-duration: var(--dur-instant);
+}
+
+/**
+ * Media zoom on card hover. The parent clips; the child scales.
+ * Paired with .zoom-media on the element that should move.
+ */
+@utility zoom-host {
+  overflow: hidden;
+}
+.zoom-host .zoom-media {
+  transition: transform var(--dur-slow) var(--ease-out);
+  will-change: transform;
+}
+@media (hover: hover) {
+  .zoom-host:hover .zoom-media {
+    transform: scale(var(--zoom));
+  }
+}
+
+/** Reveals a child only on hover/focus — e.g. a card's Replace button. */
+@utility hover-reveal {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: none) {
+  /* Touch has no hover, so these controls must always be visible. */
+  .hover-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+.group:hover .hover-reveal,
+.group:focus-within .hover-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Scroll reveal -------------------------------------------- */
+
+/**
+ * Paired with the Reveal component. Starts hidden, and the
+ * observer adds `data-shown` when the element scrolls into view.
+ * If JavaScript never runs, `.no-js` keeps content visible.
+ */
+@utility reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--enter-y-lg), 0);
+  transition:
+    opacity var(--dur-slower) var(--ease-out),
+    transform var(--dur-slower) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Feedback ------------------------------------------------- */
+
+@utility shake {
+  animation: var(--animate-shake);
+}
+
+/** One-shot light sweep. Applied to a success button, then removed. */
+@utility sheen-host {
+  position: relative;
+  overflow: hidden;
+}
+.sheen-host .sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.35) 50%, transparent 80%);
+  animation: var(--animate-sheen);
+}
+
+/* ============================================================
+   REDUCED MOTION
+
+   Rather than blanket-disabling everything, movement is flattened
+   to zero while opacity fades and progress transitions survive.
+   Fades do not cause vestibular discomfort — translation, scaling
+   and parallax do. The result stays legible as feedback while
+   removing what actually causes problems.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --enter-y: 0px;
+    --enter-y-lg: 0px;
+    --enter-scale: 1;
+    --lift: 0px;
+    --lift-lg: 0px;
+    --press: 1;
+    --zoom: 1;
+    --stagger-step: 0ms;
+
+    --dur-instant: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 120ms;
+    --dur-slow: 140ms;
+    --dur-slower: 160ms;
+    --dur-chart: 1ms;
+  }
+
+  /* Decorative loops stop entirely — they move forever and inform nothing. */
+  .animate-glow,
+  .animate-spin-slow,
+  .animate-flame,
+  .animate-dot,
+  .grain::before,
+  [data-decorative="true"] {
+    animation: none !important;
+  }
+
+  /* Anything still declaring its own timing gets clamped. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 160ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .shake {
+    animation: none !important;
+  }
+}
