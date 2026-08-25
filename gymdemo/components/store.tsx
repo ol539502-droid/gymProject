@@ -580,9 +580,14 @@ export function StoreProvider({
             sourced: !data.refused,
             suggestions: data.refused ? undefined : reply.suggestions,
           });
+        } else if ((res.status === 402 || res.status === 429) && data.error) {
+          // Out of quota, or asking too fast. Saying so is more useful than
+          // the engine's "I did not quite catch that", which would be a lie
+          // about why the answer did not arrive.
+          settle({ text: data.error, suggestions: reply.suggestions });
         } else {
-          // Any failure degrades to the engine's own reply, so the user still
-          // gets something useful rather than an error bubble.
+          // Any other failure degrades to the engine's own reply, so the user
+          // still gets something useful rather than an error bubble.
           settle({ text: reply.text, suggestions: reply.suggestions, action: reply.action });
         }
       } catch {

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { exportState, parseImported, stateSizeKb } from "@/lib/storage";
 import { useStore } from "@/components/store";
 import { Icon } from "@/components/icons";
+import { PlanPanel } from "@/components/PlanPanel";
 import {
   Button,
   Callout,
@@ -120,6 +121,8 @@ export default function SettingsPage() {
           </Callout>
         )}
       </Panel>
+
+      <PlanPanel />
 
       {/* -------------------------------------------------------- units */}
       <Panel>

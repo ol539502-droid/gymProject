@@ -32,6 +32,8 @@ if (!process.env.DATABASE_URL) {
 const sql = postgres(process.env.DATABASE_URL, {
   ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? false : "require",
   max: 1,
+  // Benign CREATE ... IF NOT EXISTS notices are not worth printing.
+  onnotice: () => {},
 });
 
 try {
